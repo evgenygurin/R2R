@@ -59,7 +59,7 @@ services:
     env_file:
       - ./env/hatchet.env
     volumes:
-      - hatchet_postgres_data:/var/lib/postgresql/data
+      - hatchet_postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U hatchet_user -d hatchet"]
       interval: 10s
@@ -91,11 +91,16 @@ services:
       - ./scripts:/scripts
     env_file:
       - ./env/hatchet.env
+    restart: "no"
+    depends_on:
+      hatchet-postgres:
+        condition: service_healthy
 
   hatchet-migration:
     image: ghcr.io/hatchet-dev/hatchet/hatchet-migrate:v0.53.15
     env_file:
       - ./env/hatchet.env
+    restart: "no"
     depends_on:
       hatchet-create-db:
         condition: service_completed_successfully
@@ -108,6 +113,7 @@ services:
     volumes:
       - hatchet_certs:/hatchet/certs
       - hatchet_config:/hatchet/config
+    restart: "no"
     depends_on:
       hatchet-migration:
         condition: service_completed_successfully
